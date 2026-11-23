@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Controller Grid Studio</title>
+<style>
+:root{--bg:#0b1220;--panel:#111d30;--line:#29405b;--accent:#64dcdf;--txt:#e9f3ff;--muted:#91a7bf;--cell:30px}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font:14px system-ui,sans-serif;color:var(--txt);background:var(--bg)}.app{display:flex;width:100%;height:100dvh}.main{position:relative;flex:1;min-width:0;overflow:hidden;background:#0b1525}.board{position:absolute;inset:0;touch-action:none;background-image:linear-gradient(to right,#24354a 1px,transparent 1px),linear-gradient(to bottom,#24354a 1px,transparent 1px);background-size:var(--cell) var(--cell)}.board:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 40%,#08101a44)}.sidebar{width:270px;flex:none;background:var(--panel);border-left:1px solid #31445d;display:flex;flex-direction:column;padding:18px;gap:15px;overflow-y:auto;z-index:5}.sidebar h1{font-size:18px;margin:0}.subtitle{color:var(--muted);font-size:12px;margin:3px 0 0}.mode{display:flex;background:#081323;border:1px solid #344963;border-radius:10px;padding:4px;gap:4px}.mode button{flex:1;background:none;color:var(--muted);border:0;border-radius:7px;padding:10px 4px;cursor:pointer;font-weight:700}.mode button.active{background:#1d6070;color:white}.heading{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#a6b9cd;text-transform:uppercase;margin:8px 0}.palette{display:grid;gap:9px}.palette-item{display:flex;align-items:center;gap:12px;border:1px solid #3a506c;border-radius:11px;padding:12px;background:#192940;cursor:grab;touch-action:none;user-select:none}.palette-item:hover{border-color:var(--accent)}.palette-icon{width:32px;height:32px;border:2px solid var(--accent);border-radius:8px;display:grid;place-items:center;font-size:17px;color:var(--accent)}.hint{color:var(--muted);font-size:12px;line-height:1.5}.footer{margin-top:auto;display:flex;gap:8px}.footer button{background:#1a2b42;border:1px solid #3b516b;border-radius:8px;color:var(--txt);padding:9px;cursor:pointer;flex:1}.piece{position:absolute;z-index:1;border:1px solid #53708c;border-radius:12px;background:#15263bdd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;user-select:none;overflow:hidden;box-shadow:0 5px 18px #0004}.piece.edit{cursor:move}.piece.selected{border:2px solid var(--accent);box-shadow:0 0 0 2px #64dcdf33}.piece .name{font-size:11px;line-height:1.1;color:#bcd0e3;position:absolute;top:5px;left:6px;right:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.piece .readout{position:absolute;bottom:5px;font-size:clamp(9px,1vw,12px);font-variant-numeric:tabular-nums;color:#a5f5dc;text-align:center;white-space:nowrap}.face{width:65%;height:65%;max-height:calc(100% - 36px);display:grid;place-items:center;position:relative;touch-action:none}.stick-base{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#253d54,#0b1726);border:3px solid #52708c;position:relative}.stick-knob{position:absolute;width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a3fbff,#2a9db1);box-shadow:0 3px 8px #0009;left:31%;top:31%}.digital-face{width:65%;aspect-ratio:1;max-height:100%;border-radius:50%;border:4px solid #456d86;background:radial-gradient(circle at 35% 30%,#3d667f,#18334c);box-shadow:0 5px 0 #07111d}.digital-face.pressed{background:radial-gradient(circle at 35% 30%,#b3fff0,#27b9a8);transform:translateY(3px);box-shadow:0 2px 0 #07111d}.slider-track{height:80%;width:16%;background:#0b1726;border:2px solid #52708c;border-radius:20px;position:relative}.slider-thumb{position:absolute;width:280%;height:16%;left:-90%;top:42%;background:#6dd9dc;border-radius:6px;box-shadow:0 2px 6px #0008}.touch-face{width:100%;height:100%;border:2px solid #537d96;border-radius:12px;background:linear-gradient(135deg,#1b3b53,#102335);position:relative;overflow:hidden}.touch-face:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 49%,#42657d 50%,transparent 51%),linear-gradient(0deg,transparent 49%,#42657d 50%,transparent 51%)}.touch-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#7ef5e4;transform:translate(-50%,-50%);left:50%;top:50%;box-shadow:0 0 12px #7ef5e4}.trigger-shell{width:55%;height:90%;border-radius:14px;background:#091725;border:2px solid #50738d;overflow:hidden;position:relative}.trigger-fill{position:absolute;bottom:0;width:100%;height:0%;background:linear-gradient(#65e4db,#258ca7)}.trigger-label{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:#c4e9ef}.resize{position:absolute;right:0;bottom:0;width:21px;height:21px;background:#55cad1;clip-path:polygon(100% 0,100% 100%,0 100%);cursor:nwse-resize;z-index:3}.delete{position:absolute;top:2px;right:3px;border:0;border-radius:5px;background:#67334b;color:white;cursor:pointer;font-size:13px;z-index:3}.state-section{margin-bottom:15px}.state-row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #2d4259;padding:7px 0;font-size:12px}.state-row span:last-child{font-family:ui-monospace,monospace;color:#9aeee0;white-space:nowrap}.empty{color:var(--muted);font-size:12px}.drag-ghost{position:fixed;z-index:20;pointer-events:none;background:#1d6070cc;border:1px solid #70f3ec;padding:10px;border-radius:9px}.status{position:absolute;bottom:10px;left:12px;pointer-events:none;color:#9db2c9;font-size:11px;background:#0b1525bb;padding:6px 9px;border-radius:6px}.sensor-face{width:100%;height:100%;border:2px solid #527d95;border-radius:10px;background:#10283b;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px}.sensor-axis{display:flex;align-items:center;gap:5px;font:10px ui-monospace,monospace;color:#bde8ed}.sensor-axis b{width:10px}.sensor-track{flex:1;height:6px;background:#263e54;border-radius:5px;position:relative}.sensor-track:before{content:'';position:absolute;left:50%;height:100%;width:1px;background:#a5c4cf}.sensor-bar{position:absolute;left:50%;width:0;height:100%;background:#67dedb;border-radius:4px}.sensor-info{font-size:11px;color:var(--muted);line-height:1.4}.sensor-action{background:#1d6070;border:1px solid #64dcdf;color:white;padding:9px;border-radius:8px;cursor:pointer;width:100%;margin:4px 0}.sidebar-toggle{display:none}@media(max-width:650px){.sidebar{width:190px;padding:12px}.sidebar h1{font-size:15px}.palette-item{padding:9px;gap:7px;font-size:12px}.palette-icon{width:26px;height:26px}.piece .name{font-size:9px}}@media(max-width:420px){.sidebar{width:150px}.mode button{font-size:11px}.palette-icon{display:none}}
+</style>
+</head><body><div class="app"><main class="main"><div class="board" id="board"></div><div class="status" id="status"></div></main><aside class="sidebar"><header><h1>Controller Studio</h1><p class="subtitle">Custom touch controller</p></header><div class="mode"><button id="editBtn" class="active">Edit</button><button id="inputBtn">Input</button></div><div id="editPanel"><div class="heading">Components</div><div class="palette" id="palette"></div><p class="hint">Drag a component onto the grid, or click to add it. Drag to move; use the lower-right corner to resize. All footprints remain square.</p></div><div id="inputPanel" hidden><div class="heading">Device motion</div><button class="sensor-action" id="sensorBtn">Enable motion sensors</button><div class="sensor-info" id="sensorStatus" role="status">Motion sensors require a compatible device, permission where applicable, and HTTPS or localhost.</div><div class="heading">Digital inputs</div><div class="state-section" id="digitalList"></div><div class="heading">Analog inputs</div><div class="state-section" id="analogList"></div></div><div class="footer"><button id="clearBtn">Clear</button><button id="resetBtn">Reset inputs</button></div></aside></div>
+<script>
+(()=>{'use strict';
+const board=document.getElementById('board'),main=board.parentElement,status=document.getElementById('status');
+const palette=document.getElementById('palette'),editPanel=document.getElementById('editPanel'),inputPanel=document.getElementById('inputPanel');
+const types=[['joystick','Joystick','◎'],['button','Digital Button','●'],['slider','Analog Slider','↕'],['touchpad','Touchpad','▦'],['trigger','Analog Trigger','▥'],['accelerometer','Accelerometer','XYZ'],['gyroscope','Gyroscope','⟳']];
+let mode='edit',cell=30,cols=16,rows=16,items=[],nextId=1,selected=null,gestures=new Map();
+let sensorEnabled=false,sensorSeen=false,sensorLast=0;const sensorStatus=document.getElementById('sensorStatus'),sensorBtn=document.getElementById('sensorBtn');
+const sensorValues={accelerometer:{x:0,y:0,z:0},gyroscope:{x:0,y:0,z:0}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=v=>(Math.abs(v)<0.0005?0:v).toFixed(2);
+function dimensions(){const w=board.clientWidth,h=board.clientHeight;cell=Math.min(w,h)/16;cols=Math.floor(w/cell);rows=Math.floor(h/cell);board.style.setProperty('--cell',cell+'px');status.textContent=`${cols} × ${rows} cells  ·  ${mode==='edit'?'EDIT MODE':'INPUT MODE'}`;for(const p of items){p.size=clamp(p.size,2,Math.max(2,Math.min(cols,rows)));p.x=clamp(p.x,0,Math.max(0,cols-p.size));p.y=clamp(p.y,0,Math.max(0,rows-p.size));position(p)}}
+function initial(type){return type==='accelerometer'||type==='gyroscope'?{...sensorValues[type]}:type==='joystick'||type==='touchpad'?{x:0,y:0}:type==='button'?{pressed:false}:type==='slider'?{value:0}:{value:0}}
+function add(type,x,y,size=4){const p={id:nextId++,type,x:0,y:0,size,state:initial(type)};p.size=clamp(size,2,Math.max(2,Math.min(cols,rows)));p.x=clamp(x,0,Math.max(0,cols-p.size));p.y=clamp(y,0,Math.max(0,rows-p.size));items.push(p);renderPiece(p);updateSummary();return p}
+function position(p){if(!p.el)return;p.el.style.left=p.x*cell+'px';p.el.style.top=p.y*cell+'px';p.el.style.width=p.size*cell+'px';p.el.style.height=p.size*cell+'px'}
+function renderPiece(p){const el=document.createElement('div');el.className='piece';el.dataset.id=p.id;const face=p.type==='joystick'?'<div class="face"><div class="stick-base"><div class="stick-knob"></div></div></div>':p.type==='button'?'<div class="face"><div class="digital-face"></div></div>':p.type==='slider'?'<div class="face"><div class="slider-track"><div class="slider-thumb"></div></div></div>':p.type==='touchpad'?'<div class="face"><div class="touch-face"><div class="touch-dot"></div></div></div>':(p.type==='accelerometer'||p.type==='gyroscope')?'<div class="face"><div class="sensor-face">'+['x','y','z'].map(axis=>'<div class="sensor-axis"><b>'+axis.toUpperCase()+'</b><div class="sensor-track"><div class="sensor-bar" data-axis="'+axis+'"></div></div></div>').join('')+'</div></div>':'<div class="face"><div class="trigger-shell"><div class="trigger-fill"></div><div class="trigger-label">⇣</div></div></div>';
+el.innerHTML=`<div class="name">${types.find(t=>t[0]===p.type)[1]} #${p.id}</div>${face}<div class="readout"></div><button class="delete" title="Delete component">×</button><div class="resize" title="Resize"></div>`;board.appendChild(el);p.el=el;position(p);paint(p);el.addEventListener('pointerdown',e=>onPieceDown(e,p));el.querySelector('.delete').addEventListener('click',e=>{e.stopPropagation();if(mode==='edit'){cancelGestures();items=items.filter(v=>v!==p);el.remove();updateSummary()}});}
+function paint(p){if(!p.el)return;const s=p.state,r=p.el.querySelector('.readout');r.textContent=p.type==='button'?String(s.pressed):p.type==='joystick'||p.type==='touchpad'?`X ${fmt(s.x)} · Y ${fmt(s.y)}`:p.type==='accelerometer'||p.type==='gyroscope'?`X ${fmt(s.x)} Y ${fmt(s.y)} Z ${fmt(s.z)}`:fmt(s.value);if(p.type==='button')p.el.querySelector('.digital-face').classList.toggle('pressed',s.pressed);if(p.type==='joystick'){const k=p.el.querySelector('.stick-knob');k.style.left=(31+s.x*31)+'%';k.style.top=(31-s.y*31)+'%'}if(p.type==='touchpad'){const k=p.el.querySelector('.touch-dot');k.style.left=(50+s.x*50)+'%';k.style.top=(50-s.y*50)+'%';k.style.opacity=(s.x===0&&s.y===0)?'.45':'1'}if(p.type==='slider')p.el.querySelector('.slider-thumb').style.top=((1-s.value)/2*84)+'%';if(p.type==='trigger')p.el.querySelector('.trigger-fill').style.height=(s.value*100)+'%';if(p.type==='accelerometer'||p.type==='gyroscope')for(const axis of ['x','y','z']){const bar=p.el.querySelector('[data-axis="'+axis+'"]'),v=s[axis];bar.style.left=(v<0?50+v*50:50)+'%';bar.style.width=(Math.abs(v)*50)+'%'}}
+function updateSummary(){const d=document.getElementById('digitalList'),a=document.getElementById('analogList');d.replaceChildren();a.replaceChildren();let di=0,ai=0;for(const p of items){if(p.type==='button')line(d,++di,`Button #${p.id}`,p.state.pressed?'1 (True)':'0 (False)');else if(p.type==='joystick'||p.type==='touchpad'||p.type==='accelerometer'||p.type==='gyroscope'){const name=types.find(t=>t[0]===p.type)[1];for(const axis of (p.type==='accelerometer'||p.type==='gyroscope'?['x','y','z']:['x','y']))line(a,++ai,`${name} #${p.id} ${axis.toUpperCase()}`,fmt(p.state[axis]))}else line(a,++ai,`${p.type==='slider'?'Slider':'Trigger'} #${p.id}`,fmt(p.state.value))}if(!di)d.innerHTML='<div class="empty">No digital inputs</div>';if(!ai)a.innerHTML='<div class="empty">No analog inputs</div>'}
+function line(target,n,name,val){const r=document.createElement('div');r.className='state-row';const l=document.createElement('span'),v=document.createElement('span');l.textContent=`${n}. ${name}`;v.textContent=val;r.append(l,v);target.append(r)}
+function refreshState(p){paint(p);if(mode==='input')updateSummary()}
+function interact(p,e){const rect=p.el.querySelector('.face').getBoundingClientRect();let x=clamp((e.clientX-rect.left)/rect.width,0,1),y=clamp((e.clientY-rect.top)/rect.height,0,1);if(p.type==='joystick'){let dx=x*2-1,dy=1-y*2;const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}p.state.x=dx;p.state.y=dy}else if(p.type==='touchpad'){p.state.x=x*2-1;p.state.y=1-y*2}else if(p.type==='slider')p.state.value=1-y*2;else if(p.type==='trigger')p.state.value=1-y;else p.state.pressed=true;refreshState(p)}
+function onPieceDown(e,p){
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(gestures.has(e.pointerId))return;
+ const resize=e.target.closest('.resize'),del=e.target.closest('.delete');
+ if(del&&mode==='edit')return;
+ // Edit operations remain single-pointer; input operations are independent.
+ if(mode==='edit'&&gestures.size)return;
+ // Analog controls accept one controlling finger; digital buttons allow several.
+ if(mode==='input'&&(p.type==='accelerometer'||p.type==='gyroscope'))return;
+ if(mode==='input'&&p.type!=='button'&&[...gestures.values()].some(g=>g.kind==='input'&&g.p===p))return;
+ e.preventDefault();
+ let g;
+ if(mode==='edit'){
+  selected=p.id;
+  for(const v of items)v.el.classList.toggle('selected',v===p);
+  g={kind:resize?'resize':'move',p,startX:e.clientX,startY:e.clientY,x:p.x,y:p.y,size:p.size};
+ }else{
+  g={kind:'input',p};
+  interact(p,e);
+ }
+ gestures.set(e.pointerId,g);
+ try{p.el.setPointerCapture(e.pointerId)}catch(_){}
+}
+board.addEventListener('pointermove',e=>{
+ const g=gestures.get(e.pointerId);if(!g)return;
+ const p=g.p;
+ if(g.kind==='input'){interact(p,e);return}
+ const dx=Math.round((e.clientX-g.startX)/cell),dy=Math.round((e.clientY-g.startY)/cell);
+ if(g.kind==='move'){
+  p.x=clamp(g.x+dx,0,Math.max(0,cols-p.size));
+  p.y=clamp(g.y+dy,0,Math.max(0,rows-p.size));
+ }else p.size=clamp(g.size+Math.max(dx,dy),2,Math.min(cols-p.x,rows-p.y));
+ position(p);
+});
+function releaseInput(p){
+ if(p.type==='button')p.state.pressed=false;
+ if(p.type==='joystick'||p.type==='touchpad'){p.state.x=0;p.state.y=0}
+ if(p.type==='trigger')p.state.value=0;
+ refreshState(p);
+}
+function endGesture(e){
+ const g=gestures.get(e.pointerId);if(!g)return;
+ gestures.delete(e.pointerId);
+ if(g.kind==='input'&&!([...gestures.values()].some(other=>other.kind==='input'&&other.p===g.p)))releaseInput(g.p);
+}
+function cancelGestures(){
+ const affected=new Set([...gestures.values()].filter(g=>g.kind==='input').map(g=>g.p));
+ for(const [id,g] of gestures){try{if(g.p.el.hasPointerCapture(id))g.p.el.releasePointerCapture(id)}catch(_){}}
+ gestures.clear();
+ for(const p of affected)releaseInput(p);
+}
+board.addEventListener('pointerup',endGesture);
+board.addEventListener('pointercancel',endGesture);
+board.addEventListener('lostpointercapture',endGesture);
+window.addEventListener('pointerup',endGesture);
+window.addEventListener('pointercancel',endGesture);
+window.addEventListener('blur',cancelGestures);
+function setMode(m){mode=m;cancelGestures();document.getElementById('editBtn').classList.toggle('active',m==='edit');document.getElementById('inputBtn').classList.toggle('active',m==='input');editPanel.hidden=m!=='edit';inputPanel.hidden=m!=='input';for(const p of items){p.el.classList.toggle('edit',m==='edit');p.el.classList.remove('selected');p.el.querySelector('.resize').hidden=m!=='edit';p.el.querySelector('.delete').hidden=m!=='edit';if(m==='input'){p.state=initial(p.type);paint(p)}}updateSummary();dimensions()}
+// DeviceMotionEvent reports acceleration in m/s² and rotationRate in degrees/s.
+// Normalize to [-1,1]: ±1g for acceleration and ±180°/s for angular velocity.
+// Rotation axes: X=beta, Y=gamma, Z=alpha (device coordinates).
+function sensorMotion(e){if(!sensorEnabled)return;const acc=e.accelerationIncludingGravity||e.acceleration,rot=e.rotationRate;let valid=false;
+ if(acc&&[acc.x,acc.y,acc.z].some(Number.isFinite)){for(const axis of ['x','y','z'])sensorValues.accelerometer[axis]=Number.isFinite(acc[axis])?clamp(acc[axis]/9.80665,-1,1):0;valid=true}
+ if(rot&&[rot.alpha,rot.beta,rot.gamma].some(Number.isFinite)){for(const [axis,key] of [['x','beta'],['y','gamma'],['z','alpha']])sensorValues.gyroscope[axis]=Number.isFinite(rot[key])?clamp(rot[key]/180,-1,1):0;valid=true}
+ if(!valid)return;sensorSeen=true;const now=performance.now();if(now-sensorLast<33)return;sensorLast=now;
+ if(mode==='input'){for(const p of items)if(p.type==='accelerometer'||p.type==='gyroscope'){p.state={...sensorValues[p.type]};paint(p)}updateSummary()}
+ sensorStatus.textContent='Receiving device motion. Accelerometer: ±1g mapped to ±1; gyroscope: ±180°/s mapped to ±1.';
+}
+async function enableSensors(){if(!window.isSecureContext){sensorStatus.textContent='Motion sensors require HTTPS or localhost.';return}if(!('DeviceMotionEvent' in window)){sensorStatus.textContent='Device motion is not supported by this browser/device.';return}
+ try{if(typeof DeviceMotionEvent.requestPermission==='function'){const permission=await DeviceMotionEvent.requestPermission();if(permission!=='granted'){sensorStatus.textContent='Motion sensor permission was denied.';return}}
+ if(!sensorEnabled){window.addEventListener('devicemotion',sensorMotion);sensorEnabled=true}sensorBtn.textContent='Motion sensors enabled';sensorStatus.textContent='Waiting for device motion data… Move the device to test.';setTimeout(()=>{if(sensorEnabled&&!sensorSeen)sensorStatus.textContent='No motion readings received. Check device hardware, browser support, and motion permissions.'},3000)
+ }catch(err){sensorStatus.textContent='Unable to enable motion sensors: '+err.message}}
+sensorBtn.addEventListener('click',enableSensors);
+document.getElementById('editBtn').onclick=()=>setMode('edit');document.getElementById('inputBtn').onclick=()=>setMode('input');document.getElementById('clearBtn').onclick=()=>{if(!confirm('Remove all components?'))return;cancelGestures();items.forEach(p=>p.el.remove());items=[];updateSummary()};document.getElementById('resetBtn').onclick=()=>{cancelGestures();items.forEach(p=>{p.state=initial(p.type);paint(p)});updateSummary()};
+for(const [type,label,ico] of types){const el=document.createElement('div');el.className='palette-item';el.innerHTML=`<div class="palette-icon">${ico}</div><span>${label}</span>`;palette.append(el);el.addEventListener('pointerdown',e=>{if(mode!=='edit'||e.button!==0)return;e.preventDefault();const ghost=document.createElement('div');ghost.className='drag-ghost';ghost.textContent=label;document.body.append(ghost);ghost.style.left=e.clientX+12+'px';ghost.style.top=e.clientY+12+'px';const pid=e.pointerId;el.setPointerCapture(pid);let moved=false;const move=ev=>{if(ev.pointerId!==pid)return;moved=true;ghost.style.left=ev.clientX+12+'px';ghost.style.top=ev.clientY+12+'px'};const up=ev=>{if(ev.pointerId!==pid)return;el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);ghost.remove();const r=board.getBoundingClientRect();if(!moved){add(type,Math.floor(cols/2)-2,Math.floor(rows/2)-2)}else if(ev.clientX>=r.left&&ev.clientX<r.right&&ev.clientY>=r.top&&ev.clientY<r.bottom){add(type,Math.round((ev.clientX-r.left)/cell)-2,Math.round((ev.clientY-r.top)/cell)-2)}};el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
+new ResizeObserver(dimensions).observe(board);dimensions();setMode('edit');
+})();
+</script></body></html>
