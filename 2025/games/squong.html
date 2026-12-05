@@ -1,111 +1,216 @@
 <!DOCTYPE html>
-<html>
-<link rel="apple-touch-icon" sizes="128x128" href="/html/img/Boxes10.png">
-<link rel="icon" href="/html/img/Boxes10.png">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Squong</title>
+    <link rel="apple-touch-icon" sizes="128x128" href="/html/img/Boxes10.png">
+    <link rel="icon" href="/html/img/Boxes10.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
-        body {
-            font-family: sans-serif;
-            background: #121212;
-            color: white;
-            text-align: center;
-            margin-top: 50px;
+        :root {
+            --ink: #1b1340;
+            --night: #0f0a2a;
+            --plum: #2a1a5e;
+            --paper: #f4efe6;
+            --paper-ink: #1b1340;
+            --text: #efeaff;
+            --muted: #a99fd6;
+            --line: rgba(255, 255, 255, .14);
+            --ok: #4ade80;
+            --bad: #ff6b81;
+            --info: #5ec8ff;
         }
 
-        #lyricsDisplay {
-            font-size: 1.2em;
-            line-height: 1.5em;
-            margin-bottom: 20px;
-            background: #1f1f1f;
-            padding: 15px;
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 32px 16px 64px;
+            font-family: 'DM Sans', system-ui, sans-serif;
+            color: var(--text);
+            text-align: center;
+            background:
+                radial-gradient(circle at 15% 0%, #5b2a9e55, transparent 45%),
+                radial-gradient(circle at 90% 100%, #0e7fc044, transparent 45%),
+                linear-gradient(160deg, var(--night), var(--plum));
+            background-attachment: fixed;
+        }
+
+        .wrap { max-width: 860px; margin: 0 auto; }
+
+        h1 {
+            font-family: 'Bungee', 'Impact', sans-serif;
+            font-size: clamp(2.6rem, 9vw, 4.5rem);
+            margin: 0;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ff5fa2, #ffb454, #5ec8ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline { color: var(--muted); margin: 4px 0 18px; }
+
+        /* The one moment of motion: equalizer bars above the title */
+        .eq { display: flex; gap: 5px; justify-content: center; align-items: flex-end; height: 34px; }
+        .eq i {
+            width: 7px; border-radius: 3px; background: linear-gradient(#ff5fa2, #5ec8ff);
+            animation: bounce 1s ease-in-out infinite;
+        }
+        .eq i:nth-child(1) { animation-delay: -.9s; }
+        .eq i:nth-child(2) { animation-delay: -.6s; }
+        .eq i:nth-child(3) { animation-delay: -.3s; }
+        .eq i:nth-child(4) { animation-delay: -.75s; }
+        .eq i:nth-child(5) { animation-delay: -.45s; }
+        @keyframes bounce { 0%, 100% { height: 8px; } 50% { height: 34px; } }
+        @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 20px; } }
+
+        .card {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 24px;
+            margin-top: 18px;
+            backdrop-filter: blur(6px);
+        }
+
+        label { display: block; font-weight: 600; margin: 18px 0 6px; }
+        label:first-child { margin-top: 0; }
+
+        select, input {
+            font: inherit;
+            padding: 10px 14px;
             border-radius: 10px;
-            display: inline-block;
-            max-width: 90%;
+            border: 1px solid var(--line);
+            background: rgba(0, 0, 0, .35);
+            color: var(--text);
+            width: min(100%, 360px);
+        }
+
+        input[type=number] { width: 90px; }
+        input::placeholder { color: #7f75ad; }
+        select option { background: var(--night); }
+
+        :is(select, input, button):focus-visible { outline: 3px solid #ffffffaa; outline-offset: 2px; }
+
+        #modeDescription { color: var(--muted); font-style: italic; margin-top: 8px; min-height: 1.4em; }
+        #setupError { color: var(--bad); margin-top: 12px; min-height: 1.2em; }
+
+        /* Buttons: one color per job */
+        .btn {
+            font: inherit; font-weight: 700;
+            border: 0; color: #fff;
+            padding: 10px 22px; margin: 4px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, .35);
+            transition: transform .12s, filter .12s;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); }
+        .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+        .btn:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
+
+        .green  { background: linear-gradient(#22c55e, #15803d); }   /* start / play again */
+        .blue   { background: linear-gradient(#3b82f6, #1d4ed8); }   /* submit guess */
+        .amber  { background: linear-gradient(#fbbf24, #d97706); color: #2b1600; } /* hint */
+        .red    { background: linear-gradient(#f43f5e, #be123c); }   /* give up */
+        .violet { background: linear-gradient(#a78bfa, #6d28d9); }   /* next song */
+        .cyan   { background: linear-gradient(#22d3ee, #0e7490); }   /* retry */
+        .slate  { background: linear-gradient(#64748b, #334155); }   /* return to menu */
+
+        /* Lyric sheet: hidden words look like redactions */
+        #lyricsDisplay {
+            font-family: 'Courier Prime', 'Courier New', monospace;
+            font-size: 1.15rem;
+            line-height: 1.9;
+            background: #181033;
+            color: #ddd5ff;
+            color-scheme: dark;
+            scrollbar-color: #5b4a9e #181033;
+            border-radius: 6px;
+            padding: 22px 24px;
+            margin: 14px auto;
             text-align: left;
             white-space: pre-wrap;
             word-wrap: break-word;
+            max-height: 52vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+            border-top: 6px solid #ff5fa2;
         }
 
-        select,
-        input {
-            font-size: 1em;
-            padding: 8px 12px;
-            border-radius: 5px;
-            border: none;
-            width: 250px;
-            margin-top: 10px;
-        }
+        .status { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 34px; }
+        .pill { background: rgba(255, 255, 255, .12); padding: 4px 14px; border-radius: 999px; font-weight: 700; }
+        #result { font-weight: 700; font-size: 1.1rem; }
+        #result.ok { color: var(--ok); }
+        #result.bad { color: var(--bad); }
+        #result.info { color: var(--info); }
+        #result.warn { color: #fbbf24; }
 
-        button {
-            background: #4a90e2;
-            border: none;
-            color: white;
-            padding: 10px 20px;
-            margin: 10px;
-            border-radius: 5px;
-            font-size: 1em;
-            cursor: pointer;
-        }
+        .controls { margin-top: 8px; }
 
-        button:hover {
-            background: #357ABD;
-        }
-
-        #result {
-            margin-top: 20px;
-            font-size: 1.2em;
-        }
+        table { margin: 14px auto; border-collapse: collapse; width: 100%; font-size: .95rem; }
+        th, td { padding: 10px; border: 1px solid var(--line); }
+        th { background: rgba(255, 255, 255, .1); }
+        tr.total td { background: rgba(255, 255, 255, .1); font-weight: 700; }
+        .tablewrap { overflow-x: auto; }
+        h2 { font-family: 'Bungee', sans-serif; margin: 0 0 8px; font-weight: 400; }
     </style>
 </head>
 
 <body>
+    <main class="wrap">
+        <header>
+            <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <h1>Squong</h1>
+            <p class="tagline">Name the song from its lyrics</p>
+        </header>
 
-    <h1>🎵 Squong 🎵</h1>
+        <section id="setupSection" class="card">
+            <label for="artistInput">Artist name or Spotify playlist URL</label>
+            <input id="artistInput" type="text" placeholder="Artist or playlist URL" autocomplete="off" />
 
-    <div id="setupSection">
-        <label for="artistInput">Enter a musical artist's name or a Spotify playlist URL:</label>
-        <br>
-        <input id="artistInput" type="text" placeholder="Enter artist/URL" />
+            <label for="modeSelect">Difficulty</label>
+            <select id="modeSelect">
+                <option value="inOrderShowGuess">Easiest</option>
+                <option value="inOrderShow" selected>Easy</option>
+                <option value="inOrderHide">Medium</option>
+                <option value="randomShowAllGuess">Hard-ish</option>
+                <option value="randomShowAll">Hard</option>
+                <option value="randomShowSingle">Expert</option>
+                <option value="randomHideSingle">Master</option>
+            </select>
+            <div id="modeDescription">Reveal in order (show word boxes)</div>
 
-        <br> <br> <br>
+            <label for="numSongsInput">Rounds</label>
+            <input type="number" id="numSongsInput" min="1" max="10" value="3">
+            <br><br>
+            <button id="loadSongBtn" class="btn green">Start Game</button>
+            <div id="setupError"></div>
+        </section>
 
-        <label for="modeSelect">Select a difficulty level:</label>
-        <br>
-        <select id="modeSelect">
-            <option value="inOrderShow">Easy</option>
-            <option value="inOrderHide">Medium</option>
-            <option value="randomShowAll">Hard</option>
-            <option value="randomShowSingle">Expert</option>
-            <option value="randomHideSingle">Master</option>
-        </select>
-
-        <div id="modeDescription" style="margin-top: 8px; font-style: italic;">
-            Reveal in order (show word boxes)
-        </div>
-
-        <br> <br>
-
-        <label for="numSongsInput">Select number of rounds:</label>
-        <input type="number" id="numSongsInput" min="1" max="10" value="3" style="width:30px">
-        <br>
-        <button id="loadSongBtn">Start Game</button>
-    </div>
-    <br>
-    <input id="guessInput" type="text" placeholder="Type the song name..." disabled />
-    <button id="submitGuessBtn" disabled>Submit</button>
-    <button id="nextWordBtn" disabled>Next word</button>
-    <button id="giveUpBtn" disabled>Give up</button>
-    <span id="result"></span>
-    <br>
-    <br>
-    <div id="lyricsDisplay">Enter an artist and press "Load Song"</div>
-    <div id="finalScoreContainer" style="display:none; margin-top:20px;"></div>
-    <br>
+        <section id="gameSection" class="card" style="display:none">
+            <div class="status">
+                <span id="roundInfo" class="pill"></span>
+                <span id="result"></span>
+            </div>
+            <div id="lyricsDisplay"></div>
+            <div id="controls" class="controls">
+                <input id="guessInput" type="text" placeholder="Type the song name..." autocomplete="off" disabled />
+                <button id="submitGuessBtn" class="btn blue" disabled>Submit</button>
+                <button id="nextWordBtn" class="btn amber" disabled>Next word</button>
+                <button id="giveUpBtn" class="btn red" disabled>Give up</button>
+                <button id="nextSongBtn" class="btn violet" style="display:none">Next song</button>
+            </div>
+            <div id="finalScoreContainer" style="display:none; margin-top:20px;"></div>
+        </section>
+    </main>
 
     <!-- Hash and Pattern -->
     <script src="../aa_libraries/fj_games_library.js"></script>
@@ -118,37 +223,52 @@
 
         let lyrics = "";
         let hiddenWords = [];
+        let separators = []; // what followed each word in the original lyrics: " ", "\n" or "\n\n"
         let revealedWords = [];
         let revealedWordsDisplay = [];
         let songTitle = "";
         let revealIndex = 0;
         let randomOrderList = [];
-        let artistName = "";
         let currentMode = "inOrderShow";
+        let roundState = "idle"; // idle | playing | solved | done
 
         let songStartTime = 0;
         let songStats = { time: 0, guesses: 0, words: 0 };
 
-
-        const lyricsDisplay = document.getElementById("lyricsDisplay");
-        const nextWordBtn = document.getElementById("nextWordBtn");
-        const giveUpBtn = document.getElementById("giveUpBtn");
-        const guessInput = document.getElementById("guessInput");
-        const submitGuessBtn = document.getElementById("submitGuessBtn");
-        const result = document.getElementById("result");
-        const artistInput = document.getElementById("artistInput");
-        const numSongsInput = document.getElementById("numSongsInput"); // ⬅️ new element
-        const loadSongBtn = document.getElementById("loadSongBtn");
-        const modeSelect = document.getElementById("modeSelect");
-        const modeDescription = document.getElementById("modeDescription");
+        const $ = id => document.getElementById(id);
+        const lyricsDisplay = $("lyricsDisplay");
+        const nextWordBtn = $("nextWordBtn");
+        const giveUpBtn = $("giveUpBtn");
+        const nextSongBtn = $("nextSongBtn");
+        const guessInput = $("guessInput");
+        const submitGuessBtn = $("submitGuessBtn");
+        const result = $("result");
+        const roundInfo = $("roundInfo");
+        const artistInput = $("artistInput");
+        const numSongsInput = $("numSongsInput");
+        const loadSongBtn = $("loadSongBtn");
+        const modeSelect = $("modeSelect");
+        const modeDescription = $("modeDescription");
+        const setupError = $("setupError");
 
         const descriptions = {
+            "inOrderShowGuess": "Reveal in order (show word boxes). Guess a single word to reveal every copy of it.",
             "inOrderShow": "Reveal in order (show word boxes)",
             "inOrderHide": "Reveal in order (hide word boxes)",
+            "randomShowAllGuess": "Reveal random (all instances). Guess a single word to reveal every copy of it.",
             "randomShowAll": "Reveal random (all instances)",
             "randomShowSingle": "Reveal random (show word boxes, single instance)",
             "randomHideSingle": "Reveal random (hide word boxes, single instance)"
         };
+
+        const clean = w => w.replace(/[^\w]/g, "").toLowerCase();
+        const wordGuessEnabled = () => currentMode.endsWith("Guess");
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+        function setResult(text, kind = "") {
+            result.textContent = text;
+            result.className = kind;
+        }
 
         // --- Handle URL parameters ---
         const params = new URLSearchParams(window.location.search);
@@ -162,93 +282,105 @@
             modeSelect.value = paramMode;
             numSongsInput.value = paramRounds;
             currentMode = paramMode;
+            modeDescription.textContent = descriptions[paramMode] || "";
             loadAllSongs(); // automatically start game
         }
 
         function setupListeners() {
-
-            //Listener for "Load Song" button: runs function to fetch and load all songs
             loadSongBtn.addEventListener("click", loadAllSongs);
+            artistInput.addEventListener("keydown", e => { if (e.key === "Enter") loadAllSongs(); });
 
-            //Listener for mode selector dropdown
             modeSelect.addEventListener("change", () => {
                 currentMode = modeSelect.value;
-                const value = modeSelect.value;
-                modeDescription.textContent = descriptions[value] || "";
+                modeDescription.textContent = descriptions[currentMode] || "";
             });
 
-            //Listener for "Next Word" button: reveals new words
             nextWordBtn.addEventListener("click", setNextWord);
             giveUpBtn.addEventListener("click", giveUp);
             submitGuessBtn.addEventListener("click", checkGuessedSong);
+            nextSongBtn.addEventListener("click", nextSong);
 
+            // Enter submits a guess while playing, and advances once a song is finished
+            document.addEventListener("keydown", e => {
+                if (e.key !== "Enter" || e.repeat) return;
+                if (roundState === "playing" && document.activeElement === guessInput) {
+                    e.preventDefault();
+                    checkGuessedSong();
+                } else if (roundState === "solved" && document.activeElement.tagName !== "BUTTON") {
+                    e.preventDefault();
+                    nextSong();
+                }
+            });
         }
 
-        function giveUp() {
-            // Add 100 penalty guesses
-            songStats.guesses += 100;
+        function setPlaying(active) {
+            guessInput.disabled = !active;
+            submitGuessBtn.disabled = !active;
+            nextWordBtn.disabled = !active;
+            giveUpBtn.disabled = !active;
+        }
 
-            // Reveal the full song
+        // Ends the current song (guessed or given up) and records its score
+        function endRound() {
+            songStats.time = Math.floor((Date.now() - songStartTime) / 1000);
+            allSongs[currentSongIndex].score = { ...songStats };
+
             revealedWords = [...hiddenWords];
             revealedWordsDisplay = [...hiddenWords];
             renderLyrics();
 
-            // End this round immediately
-            songStats.time = Math.floor((Date.now() - songStartTime) / 1000);
-            allSongs[currentSongIndex].score = { ...songStats };
+            setPlaying(false);
+            if (document.activeElement) document.activeElement.blur();
 
-            result.textContent = `💀 Gave up! (+100 guesses penalty)`;
-            result.style.color = "orange";
-
-            guessInput.disabled = true;
-            giveUpBtn.disabled = true;
-            submitGuessBtn.disabled = true;
-
-            currentSongIndex++;
-
-            if (currentSongIndex >= allSongs.length) {
-                // nextWordBtn.disabled = true;
-                // submitGuessBtn.disabled = true;
-                // result.textContent = "Game Over!";
-                nextWordBtn.disabled = true;
-                submitGuessBtn.disabled = true;
-                result.textContent = "Game Over!";
-
+            if (currentSongIndex >= allSongs.length - 1) {
+                roundState = "done";
+                showFinalScore();
+                submitFinalScore();
             } else {
-                nextWordBtn.textContent = "Load Next Song";
-                nextWordBtn.disabled = false;
-                submitGuessBtn.disabled = true;
-
-                nextWordBtn.onclick = () => {
-                    loadCurrentSong();
-                    nextWordBtn.onclick = null;
-                };
+                roundState = "solved";
+                nextSongBtn.style.display = "";
             }
         }
 
+        function nextSong() {
+            if (roundState !== "solved") return;
+            currentSongIndex++;
+            loadCurrentSong();
+        }
+
+        function giveUp() {
+            if (roundState !== "playing") return;
+            songStats.guesses += 100; // penalty
+            setResult(`💀 It was “${songTitle}” (+100 guesses penalty)`, "warn");
+            endRound();
+        }
 
         function setNextWord() {
+            if (roundState !== "playing") return;
+            let revealed = false;
+
             if (currentMode.startsWith("inOrder")) {
+                while (revealIndex < hiddenWords.length && revealedWords[revealIndex] !== null) revealIndex++;
                 if (revealIndex < hiddenWords.length) {
                     revealedWords[revealIndex] = hiddenWords[revealIndex];
                     if (currentMode.includes("Hide")) revealedWordsDisplay.push(hiddenWords[revealIndex]);
                     revealIndex++;
+                    revealed = true;
                 }
             } else if (currentMode.startsWith("random")) {
                 if (randomOrderList.length > 0) {
                     const word = randomOrderList.shift();
-                    const cleanedSelected = word.replace(/[^\w]/g, "").toLowerCase();
+                    const cleanedSelected = clean(word);
+                    revealed = true;
 
                     if (currentMode.includes("Show")) {
                         if (currentMode.includes("All")) {
                             for (let i = 0; i < hiddenWords.length; i++) {
-                                const cleaned = hiddenWords[i].replace(/[^\w]/g, "").toLowerCase();
-                                if (cleaned === cleanedSelected) revealedWords[i] = hiddenWords[i];
+                                if (clean(hiddenWords[i]) === cleanedSelected) revealedWords[i] = hiddenWords[i];
                             }
                         } else {
                             for (let i = 0; i < hiddenWords.length; i++) {
-                                const cleaned = hiddenWords[i].replace(/[^\w]/g, "").toLowerCase();
-                                if (cleaned === cleanedSelected && revealedWords[i] === null) {
+                                if (clean(hiddenWords[i]) === cleanedSelected && revealedWords[i] === null) {
                                     revealedWords[i] = hiddenWords[i];
                                     break;
                                 }
@@ -259,14 +391,16 @@
                     }
                 }
             }
-            songStats.words++;
+            if (revealed) songStats.words++;
             renderLyrics();
         }
 
         function renderLyrics() {
             if (currentMode.includes("Show")) {
-                const display = revealedWords.map((word, i) => word || "█".repeat(hiddenWords[i].length)).join(" ");
-                lyricsDisplay.textContent = display;
+                lyricsDisplay.textContent = revealedWords
+                    .map((word, i) => (word || "█".repeat(hiddenWords[i].length))
+                        + (i < hiddenWords.length - 1 ? separators[i] : ""))
+                    .join("");
             } else {
                 lyricsDisplay.textContent = revealedWordsDisplay.join(" ");
             }
@@ -284,18 +418,16 @@
 
         // --- Deterministic shuffle using our seeded RNG ---
         function seededShuffle(arr, seed) {
-            const random = seededRandom(seed); // create one generator
+            const random = seededRandom(seed);
             let shuffled = [...arr];
             for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(random() * (i + 1)); // use same RNG
+                const j = Math.floor(random() * (i + 1));
                 [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
             return shuffled;
         }
 
         function prepareRandomList(songTitle, hiddenWords, artist = "") {
-
-            // --- Generate numeric seed from title and artist ---
             function stringToSeed(str) {
                 let hash = 0;
                 for (let i = 0; i < str.length; i++) {
@@ -305,7 +437,6 @@
             }
             const seed = stringToSeed(songTitle + artist);
 
-            // --- Build unique cleaned words ---
             let uniqueWordsMap = new Map();
             hiddenWords.forEach(w => {
                 const cleanedKey = w.replace(/^[^\w]+|[^\w]+$/g, "").toLowerCase();
@@ -313,7 +444,6 @@
             });
             let uniqueWords = Array.from(uniqueWordsMap.values());
 
-            // --- Categorize words ---
             const titleWords = songTitle.toLowerCase().split(/\s+/);
             let smallWords = [];
             let titleWordsInLyrics = [];
@@ -333,13 +463,30 @@
             return normalWords.concat(smallWords, titleWordsInLyrics);
         }
 
+        // Shows the game screen with all end-of-game UI cleared
+        function resetGameUI() {
+            $("setupSection").style.display = "none";
+            $("gameSection").style.display = "";
+            $("finalScoreContainer").style.display = "none";
+            $("controls").style.display = "";
+            nextSongBtn.style.display = "none";
+            setPlaying(false);
+            roundState = "idle";
+        }
+
+        function showMenuError(msg) {
+            $("gameSection").style.display = "none";
+            $("setupSection").style.display = "";
+            setupError.textContent = msg;
+        }
 
         async function loadAllSongs() {
             const input = artistInput.value.trim();
             const numSongs = parseInt(numSongsInput.value) || 1;
+            setupError.textContent = "";
 
             if (!input) {
-                lyricsDisplay.textContent = "Please enter an artist name or Spotify playlist URL.";
+                setupError.textContent = "Enter an artist name or Spotify playlist URL.";
                 return;
             }
 
@@ -356,9 +503,10 @@
                 return;
             }
 
-            document.getElementById("setupSection").style.display = "none";
-
+            resetGameUI();
             lyricsDisplay.textContent = "Loading songs...";
+            setResult("");
+            roundInfo.textContent = "";
             allSongs = [];
             currentSongIndex = 0;
 
@@ -379,8 +527,7 @@
                 if (data.error) throw new Error(data.error);
 
                 allSongs = Array.isArray(data) ? data : [data];
-
-                console.log(allSongs)
+                console.log(allSongs);
 
                 if (!allSongs.length) throw new Error("No songs loaded");
 
@@ -388,15 +535,30 @@
 
             } catch (err) {
                 console.error(err);
-                lyricsDisplay.textContent = "Failed to load songs!";
+                showMenuError("Couldn't load songs. Check the artist or playlist and try again.");
             }
         }
 
         function loadCurrentSong() {
             const songData = allSongs[currentSongIndex];
             songTitle = songData.songTitle;
-            lyrics = songData.lyrics || (songData.words ? songData.words.join(" ") : "");
-            hiddenWords = lyrics.split(/\s+/);
+            if (songData.lyrics) {
+                lyrics = songData.lyrics;
+            } else if (songData.words) {
+                console.log(`[Squong] Fallback lyrics method used for "${songData.songTitle}": the server sent no "lyrics" string, so the lyrics were rebuilt by joining its "words" array with spaces. Line breaks are not available in this case.`);
+                lyrics = songData.words.join(" ");
+            } else {
+                console.warn(`[Squong] No lyrics or words received for "${songData.songTitle}".`);
+                lyrics = "";
+            }
+            // Split into words, remembering whether a line break (or blank line) followed each one
+            hiddenWords = [];
+            separators = [];
+            for (const m of lyrics.matchAll(/(\S+)(\s*)/g)) {
+                hiddenWords.push(m[1]);
+                const newlines = (m[2].match(/\n/g) || []).length;
+                separators.push(newlines ? "\n".repeat(Math.min(newlines, 2)) : " ");
+            }
             revealedWords = Array(hiddenWords.length).fill(null);
             revealedWordsDisplay = [];
             revealIndex = 0;
@@ -405,17 +567,16 @@
                 randomOrderList = prepareRandomList(songTitle, hiddenWords, artistInput.value);
             }
 
+            nextSongBtn.style.display = "none";
+            roundState = "playing";
             renderLyrics();
-            nextWordBtn.disabled = false;
-            giveUpBtn.disabled = false;
-            guessInput.disabled = false;
-            submitGuessBtn.disabled = false;
+            setPlaying(true);
 
             guessInput.value = "";
-            result.textContent = `Round ${currentSongIndex + 1}/${allSongs.length}`;
-            nextWordBtn.textContent = "Next word";
+            guessInput.focus();
+            roundInfo.textContent = `Round ${currentSongIndex + 1}/${allSongs.length}`;
+            setResult("");
 
-            // 🕒 Start tracking
             songStartTime = Date.now();
             songStats = { time: 0, guesses: 0, words: 0 };
         }
@@ -435,9 +596,9 @@
                         matrix[j][i] = matrix[j - 1][i - 1];
                     } else {
                         matrix[j][i] = Math.min(
-                            matrix[j - 1][i] + 1,     // deletion
-                            matrix[j][i - 1] + 1,     // insertion
-                            matrix[j - 1][i - 1] + 1  // substitution
+                            matrix[j - 1][i] + 1,
+                            matrix[j][i - 1] + 1,
+                            matrix[j - 1][i - 1] + 1
                         );
                     }
                 }
@@ -455,9 +616,7 @@
 
             if (maxLength === 0) return true;
 
-            const similarity = 1 - distance / maxLength;
-
-            return similarity >= threshold;
+            return 1 - distance / maxLength >= threshold;
         }
 
         function songNormalizer(string) {
@@ -469,163 +628,142 @@
             ]);
 
             return string
-                .replace(/\([^)]*\)/g, "") // Remove anything in parentheses (including nested simple cases)
-                .toLowerCase() // Convert to lowercase
-                .replace(/[^\w\s]/g, "") // Remove punctuation (keeps letters, numbers, spaces)
-                .split(/\s+/) // Split into words
-                .filter(word => word && !stopWords.has(word)) // Remove stopwords
-                .join(" ") // Join back into string
+                .replace(/\([^)]*\)/g, "")
+                .toLowerCase()
+                .replace(/[^\w\s]/g, "")
+                .split(/\s+/)
+                .filter(word => word && !stopWords.has(word))
+                .join(" ")
                 .trim();
         }
 
         function checkGuessedSong() {
-            const guess = guessInput.value;
+            if (roundState !== "playing") return;
+            const guess = guessInput.value.trim();
             if (!guess) return;
 
             songStats.guesses++;
 
+            // 1. Is it the song title?
             if (areCloseEnough(songNormalizer(songTitle), songNormalizer(guess), 0.75)) {
-                revealedWords = [...hiddenWords];
-                revealedWordsDisplay = [...hiddenWords];
-
-                songStats.time = Math.floor((Date.now() - songStartTime) / 1000); // seconds
-                allSongs[currentSongIndex].score = { ...songStats };
-
-                renderLyrics();
-
-                currentSongIndex++;
-
-                result.textContent = `✅ Correct! (Round ${currentSongIndex}/${allSongs.length})`;
-                result.style.color = "lime";
-                guessInput.disabled = true;
-                giveUpBtn.disabled = true;
-                submitGuessBtn.disabled = true;
-
-                if (currentSongIndex >= allSongs.length) {
-                    // result.textContent = "🎉 You win! All songs guessed!";
-                    // nextWordBtn.disabled = true;
-                    // giveUpBtn.disabled = true;
-                    // guessInput.disabled = true;
-                    // submitGuessBtn.disabled = true;
-
-                    result.textContent = "🎉 You win! All songs guessed!";
-                    showFinalScore();
-
-
-                    const urlParams = {};
-                    for (const [key, value] of params.entries()) {
-                        urlParams[key] = value;
-                    }
-
-                    // Build the payload in the correct format
-                    const payload = {
-                        score: 0,
-                        songs: allSongs.map(song => ({
-                            artist: song.artist,
-                            title: song.songTitle,
-                            score: song.score || { time: 0, guesses: 0, words: 0 }
-                        })),
-                        seed: urlParams.seed || 0,
-                        difficulty: urlParams.mode || "unknown"
-                    };
-
-                    // Send to backend
-                    submitScore("squong", playerData.hash, payload);
-
-                } else {
-                    nextWordBtn.textContent = "Load Next Song";
-                    nextWordBtn.disabled = false;
-                    nextWordBtn.onclick = () => {
-                        loadCurrentSong();
-                        nextWordBtn.onclick = null;
-                    };
-                }
-            } else {
-                result.textContent = "❌ Wrong! Try again.";
-                result.style.color = "red";
-                guessInput.value = "";
+                setResult(`✅ Correct! “${songTitle}”`, "ok");
+                endRound();
+                return;
             }
+
+            // 2. In Easiest / Hard-ish, a single word reveals every copy of itself
+            if (wordGuessEnabled() && !/\s/.test(guess)) {
+                const g = clean(guess);
+                if (g) {
+                    let count = 0;
+                    hiddenWords.forEach((w, i) => {
+                        if (clean(w) === g) {
+                            revealedWords[i] = w;
+                            count++;
+                        }
+                    });
+                    if (count) {
+                        // Don't waste a hint on a word that's already shown
+                        randomOrderList = randomOrderList.filter(w => clean(w) !== g);
+                        renderLyrics();
+                        setResult(`🔎 “${guess}” appears ${count} time${count === 1 ? "" : "s"}`, "info");
+                        guessInput.value = "";
+                        return;
+                    }
+                    setResult(`❌ “${guess}” isn't in the song`, "bad");
+                    guessInput.value = "";
+                    return;
+                }
+            }
+
+            setResult("❌ Wrong! Try again.", "bad");
+            guessInput.value = "";
+        }
+
+        function submitFinalScore() {
+            const urlParams = {};
+            for (const [key, value] of new URLSearchParams(window.location.search).entries()) {
+                urlParams[key] = value;
+            }
+
+            const payload = {
+                score: 0,
+                songs: allSongs.map(song => ({
+                    artist: song.artist,
+                    title: song.songTitle,
+                    score: song.score || { time: 0, guesses: 0, words: 0 }
+                })),
+                seed: urlParams.seed || 0,
+                difficulty: urlParams.mode || "unknown"
+            };
+
+            submitScore("squong", playerData.hash, payload);
         }
 
         function showFinalScore() {
-            // Hide lyrics and controls
-            lyricsDisplay.style.display = "none";
-            nextWordBtn.style.display = "none";
-            giveUpBtn.style.display = "none";
-            submitGuessBtn.style.display = "none";
-            guessInput.style.display = "none";
+            $("controls").style.display = "none";
+            setResult("🎉 Round complete!", "ok");
 
-            const container = document.getElementById("finalScoreContainer");
+            const container = $("finalScoreContainer");
             container.style.display = "block";
 
-            let totalWordsRevealed = 0;
-            let totalGuesses = 0;
-            let totalTime = 0;
-            let totalLyricsWords = 0;
+            let totalWordsRevealed = 0, totalGuesses = 0, totalTime = 0, totalLyricsWords = 0;
 
-            let tableHTML = `
-        <h2>🏁 Final Score</h2>
-        <table style="margin:auto; border-collapse: collapse; min-width: 750px;">
-            <tr style="background:#1f1f1f;">
-                <th style="padding:10px; border:1px solid #444;">Song</th>
-                <th style="padding:10px; border:1px solid #444;">Words Revealed</th>
-                <th style="padding:10px; border:1px solid #444;">Words Revealed (%)</th>
-                <th style="padding:10px; border:1px solid #444;">Guesses</th>
-                <th style="padding:10px; border:1px solid #444;">Time (s)</th>
-            </tr>
-    `;
-
+            let rows = "";
             allSongs.forEach(song => {
                 const score = song.score || { words: 0, guesses: 0, time: 0 };
-
                 const lyricsWordCount = song.lyrics
                     ? song.lyrics.split(/\s+/).length
                     : (song.words ? song.words.length : 0);
-
-                const percent = lyricsWordCount > 0
-                    ? ((score.words / lyricsWordCount) * 100).toFixed(1)
-                    : 0;
+                const percent = lyricsWordCount > 0 ? ((score.words / lyricsWordCount) * 100).toFixed(1) : 0;
 
                 totalWordsRevealed += score.words;
                 totalGuesses += score.guesses;
                 totalTime += score.time;
                 totalLyricsWords += lyricsWordCount;
 
-                tableHTML += `
-            <tr>
-                <td style="padding:10px; border:1px solid #444;">${song.songTitle}</td>
-                <td style="padding:10px; border:1px solid #444; text-align:center;">${score.words}</td>
-                <td style="padding:10px; border:1px solid #444; text-align:center;">${percent}% (${score.words}/${lyricsWordCount})</td>
-                <td style="padding:10px; border:1px solid #444; text-align:center;">${score.guesses}</td>
-                <td style="padding:10px; border:1px solid #444; text-align:center;">${score.time}</td>
-            </tr>
-        `;
+                rows += `<tr>
+                    <td>${esc(song.songTitle)}</td>
+                    <td>${score.words}</td>
+                    <td>${percent}% (${score.words}/${lyricsWordCount})</td>
+                    <td>${score.guesses}</td>
+                    <td>${score.time}</td></tr>`;
             });
 
             const totalPercent = totalLyricsWords > 0
-                ? ((totalWordsRevealed / totalLyricsWords) * 100).toFixed(1)
-                : 0;
+                ? ((totalWordsRevealed / totalLyricsWords) * 100).toFixed(1) : 0;
 
-            tableHTML += `
-        <tr style="background:#1f1f1f; font-weight:bold;">
-            <td style="padding:10px; border:1px solid #444;">TOTAL</td>
-            <td style="padding:10px; border:1px solid #444; text-align:center;">${totalWordsRevealed}</td>
-            <td style="padding:10px; border:1px solid #444; text-align:center;">${totalPercent}%</td>
-            <td style="padding:10px; border:1px solid #444; text-align:center;">${totalGuesses}</td>
-            <td style="padding:10px; border:1px solid #444; text-align:center;">${totalTime}</td>
-        </tr>
-    `;
+            container.innerHTML = `
+                <h2>Final Score</h2>
+                <div class="tablewrap"><table>
+                    <tr><th>Song</th><th>Words Revealed</th><th>Words Revealed (%)</th><th>Guesses</th><th>Time (s)</th></tr>
+                    ${rows}
+                    <tr class="total"><td>TOTAL</td><td>${totalWordsRevealed}</td><td>${totalPercent}%</td><td>${totalGuesses}</td><td>${totalTime}</td></tr>
+                </table></div>
+                <div>
+                    <button id="menuBtn" class="btn slate">Return to menu</button>
+                    <button id="anotherBtn" class="btn green">Play Another</button>
+                    <button id="retryBtn" class="btn cyan">Retry</button>
+                </div>`;
 
-            tableHTML += `</table>`;
-
-            container.innerHTML = tableHTML;
+            // Back to the initial page (no parameters)
+            $("menuBtn").onclick = () => {
+                const h = new URLSearchParams(window.location.search).get("hash") || hash;
+                window.location.href = window.location.pathname + (h ? `?hash=${encodeURIComponent(h)}` : "");
+            };
+            // New songs, same artist/difficulty/rounds
+            $("anotherBtn").onclick = loadAllSongs;
+            // Same songs again, from the start
+            $("retryBtn").onclick = () => {
+                allSongs.forEach(s => delete s.score);
+                currentSongIndex = 0;
+                resetGameUI();
+                loadCurrentSong();
+            };
         }
-
-
 
         setupListeners()
         verifyHash()
-
     </script>
 </body>
 
