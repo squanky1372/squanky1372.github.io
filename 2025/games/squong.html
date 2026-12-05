@@ -305,7 +305,8 @@
                 if (e.key !== "Enter" || e.repeat) return;
                 if (roundState === "playing" && document.activeElement === guessInput) {
                     e.preventDefault();
-                    checkGuessedSong();
+                    if (guessInput.value.trim() === "") setNextWord(); // empty box: reveal next word
+                    else checkGuessedSong();
                 } else if (roundState === "solved" && document.activeElement.tagName !== "BUTTON") {
                     e.preventDefault();
                     nextSong();
