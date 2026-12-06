@@ -352,6 +352,7 @@
         function giveUp() {
             if (roundState !== "playing") return;
             songStats.guesses += 100; // penalty
+            songStats.gaveUp = true;
             setResult(`💀 It was “${songTitle}” (+100 guesses penalty)`, "warn");
             endRound();
         }
@@ -579,7 +580,7 @@
             setResult("");
 
             songStartTime = Date.now();
-            songStats = { time: 0, guesses: 0, words: 0 };
+            songStats = { time: 0, guesses: 0, words: 0, gaveUp: false };
         }
 
         // Levenshtein Distance
@@ -681,6 +682,41 @@
             guessInput.value = "";
         }
 
+        // ---------------- Scoring ----------------
+        // Per-song score = 1000 x difficulty multiplier x R^0.55 x G^0.30 x T^0.15
+        //   R = share of the lyrics you did NOT have to reveal   (1 - words revealed %)
+        //   G = 0.9 ^ (wrong guesses)                            (guesses - 1, the last one was right)
+        //   T = 1 / (1 + time / par), par = max(30s, 0.6s per lyric word)
+        // The exponents are the weights (they sum to 1), so this is a weighted geometric mean:
+        // a weak spot in one area can't be fully covered up by another. Giving up scores 0.
+        const MODE_MULTIPLIER = {
+            inOrderShowGuess: 0.60,   // Easiest
+            inOrderShow: 0.70,        // Easy
+            inOrderHide: 0.85,        // Medium
+            randomShowAllGuess: 1.00, // Hard-ish
+            randomShowAll: 1.15,      // Hard
+            randomShowSingle: 1.30,   // Expert
+            randomHideSingle: 1.50    // Master
+        };
+
+        function lyricsWordCount(song) {
+            return song.lyrics ? song.lyrics.trim().split(/\s+/).length : (song.words ? song.words.length : 0);
+        }
+
+        function computeSongScore(song) {
+            const s = song.score;
+            const total = lyricsWordCount(song);
+            if (!s || s.gaveUp || !total) return 0;
+
+            const R = Math.max(0, 1 - s.words / total);
+            const G = Math.pow(0.9, Math.max(0, s.guesses - 1));
+            const par = Math.max(30, 0.6 * total);
+            const T = 1 / (1 + s.time / par);
+
+            const base = 1000 * Math.pow(R, 0.55) * Math.pow(G, 0.30) * Math.pow(T, 0.15);
+            return Math.round(base * (MODE_MULTIPLIER[currentMode] || 1));
+        }
+
         function submitFinalScore() {
             const urlParams = {};
             for (const [key, value] of new URLSearchParams(window.location.search).entries()) {
@@ -688,7 +724,7 @@
             }
 
             const payload = {
-                score: 0,
+                score: allSongs.reduce((sum, song) => sum + computeSongScore(song), 0),
                 songs: allSongs.map(song => ({
                     artist: song.artist,
                     title: song.songTitle,
@@ -708,7 +744,7 @@
             const container = $("finalScoreContainer");
             container.style.display = "block";
 
-            let totalWordsRevealed = 0, totalGuesses = 0, totalTime = 0, totalLyricsWords = 0;
+            let totalWordsRevealed = 0, totalGuesses = 0, totalTime = 0, totalLyricsWords = 0, totalPoints = 0;
 
             let rows = "";
             allSongs.forEach(song => {
@@ -722,13 +758,15 @@
                 totalGuesses += score.guesses;
                 totalTime += score.time;
                 totalLyricsWords += lyricsWordCount;
+                const points = computeSongScore(song);
+                totalPoints += points;
 
                 rows += `<tr>
                     <td>${esc(song.songTitle)}</td>
-                    <td>${score.words}</td>
-                    <td>${percent}% (${score.words}/${lyricsWordCount})</td>
+                    <td>${score.words} (${percent}%)</td>
                     <td>${score.guesses}</td>
-                    <td>${score.time}</td></tr>`;
+                    <td>${score.time}</td>
+                    <td><strong>${points}</strong></td></tr>`;
             });
 
             const totalPercent = totalLyricsWords > 0
@@ -737,9 +775,9 @@
             container.innerHTML = `
                 <h2>Final Score</h2>
                 <div class="tablewrap"><table>
-                    <tr><th>Song</th><th>Words Revealed</th><th>Words Revealed (%)</th><th>Guesses</th><th>Time (s)</th></tr>
+                    <tr><th>Song</th><th>Words Revealed</th><th>Guesses</th><th>Time (s)</th><th>Score</th></tr>
                     ${rows}
-                    <tr class="total"><td>TOTAL</td><td>${totalWordsRevealed}</td><td>${totalPercent}%</td><td>${totalGuesses}</td><td>${totalTime}</td></tr>
+                    <tr class="total"><td>TOTAL</td><td>${totalWordsRevealed} (${totalPercent}%)</td><td>${totalGuesses}</td><td>${totalTime}</td><td>${totalPoints}</td></tr>
                 </table></div>
                 <div>
                     <button id="menuBtn" class="btn slate">Return to menu</button>
